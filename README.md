@@ -70,6 +70,8 @@ script exposed to Google) for fixed commands, or an LLM surface for language.
    - Copy `ha/car_precondition.yaml` to `/config/packages/` and include the
      packages directory in `configuration.yaml`.
    - Put your car device ids in `secrets.yaml` (see `secrets.example.yaml`).
+   - Optional but recommended for Google voice: copy `ha/seat_scenes.yaml`
+     into `scripts.yaml` so seat commands exist as scenes.
    - Restart Home Assistant.
 
 2. **Google Home**

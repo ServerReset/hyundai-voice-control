@@ -1,0 +1,114 @@
+# Seat scenes for Google Assistant.
+#
+# Google's smart-home API has no seat channel, but it can activate scenes.
+# Home Assistant exposes the `script` domain to Google as scenes, so one
+# script per seat command gives you voice control:
+#
+#   "Hey Google, activate My Car Driver Heat"
+#
+# A heat scene sets the saved seat level, waits 9 s, then starts
+# preconditioning only if the climate is still off. That way it works alone
+# and also alongside "set the car to 74": the start automation writes the
+# spoken temperature to its helper immediately but starts after 8 s, so the
+# seat scene lands first and there is only one start.
+#
+# Copy into scripts.yaml (or a package) and rename "mycar" per car. Keep only
+# the seats the car actually has.
+
+mycar_driver_heat:
+  alias: My Car Driver Heat
+  icon: mdi:car-seat-heater
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_left_seat
+    data:
+      option: Medium Heat
+  - delay: '00:00:09'
+  - if:
+    - condition: state
+      entity_id: climate.mycar_climate_control
+      state: 'off'
+    then:
+    - action: script.mycar_precondition
+
+mycar_passenger_heat:
+  alias: My Car Passenger Heat
+  icon: mdi:car-seat-heater
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_right_seat
+    data:
+      option: Medium Heat
+  - delay: '00:00:09'
+  - if:
+    - condition: state
+      entity_id: climate.mycar_climate_control
+      state: 'off'
+    then:
+    - action: script.mycar_precondition
+
+mycar_seats_heat:
+  alias: My Car Seats Heat
+  icon: mdi:car-seat-heater
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_left_seat
+    data:
+      option: Medium Heat
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_right_seat
+    data:
+      option: Medium Heat
+  - delay: '00:00:09'
+  - if:
+    - condition: state
+      entity_id: climate.mycar_climate_control
+      state: 'off'
+    then:
+    - action: script.mycar_precondition
+
+mycar_seats_cool:
+  alias: My Car Seats Cool
+  icon: mdi:car-seat-cooler
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_left_seat
+    data:
+      option: Medium Cool
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_right_seat
+    data:
+      option: Medium Cool
+  - delay: '00:00:09'
+  - if:
+    - condition: state
+      entity_id: climate.mycar_climate_control
+      state: 'off'
+    then:
+    - action: script.mycar_precondition
+
+mycar_seats_off:
+  alias: My Car Seats Off
+  icon: mdi:car-seat
+  mode: single
+  sequence:
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_left_seat
+    data:
+      option: Off
+  - action: input_select.select_option
+    target:
+      entity_id: input_select.mycar_precondition_front_right_seat
+    data:
+      option: Off
