@@ -81,10 +81,11 @@ script exposed to Google) for fixed commands, or an LLM surface for language.
      not enough.
 
 3. **LLM surface (optional but recommended)**
-   - `parser/comfort_parser.py` is dependency-free; wire it into any MCP
-     server, HA Assist agent or custom component (see `docs/llm-surface.md`).
+   - The `hyundai_voice_control` package is dependency-free; wire it into any
+     MCP server, HA Assist agent or custom component (see
+     `docs/llm-surface.md`).
 
-4. **Configure capabilities** per car (`parser/capabilities.example.json`):
+4. **Configure capabilities** per car (`examples/capabilities.example.json`):
    which seats have heat, which have vent/cool, wheel and defrost support.
 
 ## Auto comfort
@@ -111,8 +112,9 @@ medium, warm -> low).
 ## Repo layout
 
 ```
+hyundai_voice_control/  pip-installable parser package (+ CLI)
 ha/        Home Assistant package and Google Assistant exposure snippet
-parser/    dependency-free comfort phrase parser + capability example
+examples/  per-car capability config example
 tests/     pytest suite for the parser
 docs/      Google Home and LLM/MCP setup notes
 ```

@@ -2,7 +2,7 @@
 
 Google Assistant cannot carry free text to Home Assistant, so natural-language
 comfort commands ("heat the front seats, wheel high, auto") need an LLM in the
-loop. `parser/comfort_parser.py` is dependency-free and designed to be the
+loop. `hyundai_voice_control/comfort_parser.py` is dependency-free and designed to be the
 parsing step of such a tool.
 
 ## Tool schema
@@ -31,7 +31,7 @@ Expose one tool per car action, e.g.:
 The handler:
 
 ```python
-from comfort_parser import merge_auto, parse_comfort_phrase
+from hyundai_voice_control import merge_auto, parse_comfort_phrase
 
 outside = get_outside_temperature_f()          # weather API or HA sensor
 current = read_saved_helper_values()           # input_select / input_number
@@ -61,7 +61,7 @@ Pass `None` when it is unknown - the parser falls back to medium.
 ## Capabilities
 
 `capabilities` describes the physical car (see
-`parser/capabilities.example.json`). Unsupported requests are dropped and
+`examples/capabilities.example.json`). Unsupported requests are dropped and
 reported under `skipped`, so a front-only car never gets a rear-seat command.
 
 ## Safety

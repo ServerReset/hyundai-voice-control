@@ -196,3 +196,17 @@ def test_fuzz_never_crashes():
             assert label in SEAT_OPTIONS
         assert r["steering_wheel"] in WHEEL_OPTIONS + [None]
         assert r["defrost"] in (True, False, None)
+
+
+def test_cli(capsys):
+    import json
+
+    from hyundai_voice_control.__main__ import main
+
+    assert main(["--outside", "38", "auto", "heat", "the", "driver", "seat"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["seats"]["front_left"] == "High Heat"
+    assert out["seats"]["front_right"] == "Medium Heat"   # from the profile
+    assert out["steering_wheel"] == "High"
+    assert out["auto_temperature_f"] == 72
+    assert main([]) == 2

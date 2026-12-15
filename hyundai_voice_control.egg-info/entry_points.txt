@@ -1,0 +1,2 @@
+[console_scripts]
+hyundai-comfort = hyundai_voice_control.__main__:main
