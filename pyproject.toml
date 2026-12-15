@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hyundai-voice-control"
+version = "0.2.0"
+description = "Voice control for Hyundai/Bluelink preconditioning in Home Assistant"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "ServerReset"}]
+keywords = ["home-assistant", "hyundai", "ioniq", "bluelink", "voice", "google-home"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.scripts]
+hyundai-comfort = "hyundai_voice_control.__main__:main"
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["hyundai_voice_control"]

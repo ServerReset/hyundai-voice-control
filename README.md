@@ -117,10 +117,42 @@ tests/     pytest suite for the parser
 docs/      Google Home and LLM/MCP setup notes
 ```
 
+## Use it from Python
+
+```sh
+pip install -e .          # or: pip install hyundai-voice-control
+python -m hyundai_voice_control "heat the front row and wheel high"
+python -m hyundai_voice_control --outside 38 "auto"     # weather-aware profile
+```
+
+```python
+from hyundai_voice_control import auto_profile, merge_auto, parse_comfort_phrase
+
+parsed = parse_comfort_phrase("front row low heat and back row cool",
+                              outside_f=48)
+profile = auto_profile(48)          # seats/wheel/defrost/cabin for the weather
+parsed = merge_auto(parsed, 48)      # explicit words win over the profile
+```
+
+`parse_comfort_phrase` returns `{"seats": {...}, "steering_wheel": ...,
+"defrost": ..., "rear_window": ..., "auto": bool, "outside_f": ...}` - the
+option labels of the Home Assistant helpers.
+
+## Repo layout
+
+```
+hyundai_voice_control/  pip-installable parser package (+ CLI)
+ha/        Home Assistant package and Google Assistant exposure snippet
+examples/  per-car capability config example
+tests/     pytest suite for the parser
+docs/      Google Home and LLM/MCP setup notes
+```
+
 ## Testing
 
 ```sh
-python3 -m pytest tests -q
+pip install -e . pytest
+pytest tests -q
 ```
 
 ## License

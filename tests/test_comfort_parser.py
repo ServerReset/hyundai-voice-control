@@ -1,5 +1,5 @@
 """Tests for the comfort phrase parser (pure Python, no Home Assistant)."""
-from parser.comfort_parser import (
+from hyundai_voice_control import (
     SEAT_KEYS,
     auto_profile,
     merge_auto,
@@ -174,7 +174,7 @@ def test_merge_auto_respects_capabilities():
 
 def test_fuzz_never_crashes():
     import random
-    from parser.comfort_parser import SEAT_OPTIONS, WHEEL_OPTIONS
+    from hyundai_voice_control.comfort_parser import SEAT_OPTIONS, WHEEL_OPTIONS
 
     caps = {"seats": {"front_left": ("heat", "cool"),
                       "front_right": ("heat", "cool"),

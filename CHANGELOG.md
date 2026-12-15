@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-15
+
+- Packaged as an installable Python package: `hyundai_voice_control/` with
+  `pyproject.toml` and a `hyundai-comfort` console script (also
+  `python -m hyundai_voice_control [--outside F] "phrase"`).
+- `examples/capabilities.example.json` replaces the old parser directory.
+- CI installs the package before running the test suite.
+
 ## 0.1.0 - 2026-12-14
 
 - Initial release.
