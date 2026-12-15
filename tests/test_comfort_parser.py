@@ -131,3 +131,42 @@ def test_merge_auto_keeps_explicit():
 def test_auto_keyword():
     assert parse_comfort_phrase("auto")["auto"] is True
     assert parse_comfort_phrase("heat the seats")["auto"] is False
+
+
+def test_capability_gates():
+    no_wheel = dict(FULL, steering_wheel=False)
+    assert parse_comfort_phrase("wheel high", capabilities=no_wheel)[
+        "steering_wheel"] is None
+    no_defrost = dict(FULL, defrost=False)
+    assert parse_comfort_phrase("defrost", capabilities=no_defrost)["defrost"] is None
+
+
+def test_heat_only_seat_skips_cool():
+    caps = {"seats": {"front_left": ("heat",), "front_right": ("heat",),
+                      "rear_left": (), "rear_right": ()},
+            "steering_wheel": True, "defrost": True}
+    r = parse_comfort_phrase("cool the front row", capabilities=caps)
+    assert r["seats"] == {}
+    assert r["skipped"] == ["front_left", "front_right"]
+
+
+def test_front_left_and_right_share_one_level():
+    assert seats("front left and right seats on low") == {
+        "front_left": "Low Heat", "front_right": "Low Heat"}
+
+
+def test_wheel_and_seats_in_one_phrase():
+    r = parse_comfort_phrase("driver low heat and wheel high")
+    assert r["seats"] == {"front_left": "Low Heat"}
+    assert r["steering_wheel"] == "High"
+
+
+def test_wheel_relative_from_off():
+    assert parse_comfort_phrase("wheel up")["steering_wheel"] == "Low"
+
+
+def test_merge_auto_respects_capabilities():
+    parsed = parse_comfort_phrase("auto", capabilities=FRONT_ONLY)
+    merged = merge_auto(parsed, 20, FRONT_ONLY)
+    assert set(merged["seats"]) == {"front_left", "front_right"}
+    assert merged["steering_wheel"] == "High"
