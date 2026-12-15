@@ -1,0 +1,44 @@
+- id: car_climate_start_on_setpoint
+  alias: 'Cars: start climate when target temperature is set while off'
+  description: >-
+    Google Assistant can only send a thermostat setpoint to the IONIQ 5 climate
+    entities (they expose Off/Auto only, so Google has no "on" mode to use).
+    The setpoint is written to that car's precondition temperature helper at
+    once, then the precondition script runs after a short delay so a seat/wheel
+    scene from the same voice request lands first.
+  triggers:
+  - platform: event
+    event_type: call_service
+    event_data:
+      domain: climate
+      service: set_temperature
+  conditions:
+  - condition: template
+    value_template: >-
+      {% set eid = trigger.event.data.service_data.entity_id %}
+      {% set eid = eid[0] if eid is not string and eid is iterable else eid %}
+      {{ eid in ['climate.driveway_daisy_climate_control', 'climate.driveway_lanas_whip_climate_control']
+         and is_state(eid, 'off')
+         and trigger.event.data.service_data.hvac_mode is not defined
+         and trigger.event.data.service_data.temperature is defined }}
+  actions:
+  - variables:
+      eid: >-
+        {% set e = trigger.event.data.service_data.entity_id %}
+        {{ e[0] if e is not string and e is iterable else e }}
+  - action: input_number.set_value
+    target:
+      entity_id: >-
+        {{ 'input_number.daisy_precondition_temperature' if eid == 'climate.driveway_daisy_climate_control' else 'input_number.lanas_whip_precondition_temperature' }}
+    data:
+      value: '{{ trigger.event.data.service_data.temperature | round(0) | int }}'
+  - delay: '00:00:08'
+  - choose:
+    - conditions: "{{ eid == 'climate.driveway_daisy_climate_control' }}"
+      sequence:
+      - action: script.daisy_precondition
+    - conditions: "{{ eid == 'climate.driveway_lanas_whip_climate_control' }}"
+      sequence:
+      - action: script.lanas_whip_precondition
+  mode: single
+  max_exceeded: silent

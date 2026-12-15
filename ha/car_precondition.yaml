@@ -1,14 +1,19 @@
 # Example preconditioning package for two Hyundai IONIQ 5s in Home Assistant.
 #
-# Copy to /config/packages/car_precondition.yaml and add to configuration.yaml:
+# Copy to /config/packages/car_precondition.yaml and include the packages dir:
 #     homeassistant:
 #       packages: !include_dir_named packages
 #
-# Per car, rename "daisy"/"lanas_whip" (helpers, scripts, device ids) or trim it
-# to your cars. The kia_uvo device ids go in secrets.yaml:
+# Rename "daisy"/"lanas_whip" per car (helpers, scripts, device ids) - or trim
+# to one car. kia_uvo device ids go in secrets.yaml:
 #     daisy_device_id: 0123456789abcdef0123456789abcdef
 #     lanas_whip_device_id: ...
-# (Developer tools -> Actions -> kia_uvo.start_climate shows the device id.)
+# (Developer tools -> Actions -> kia_uvo.start_climate shows device ids.)
+#
+# This one file holds the helpers, the precondition/stop scripts and the
+# seat scenes. The scenes set seat levels, wait 9 s and start preconditioning
+# only if the climate is still off, so they work alone or with "set the car
+# to 74". Pair it with ha/setpoint_autostart.yaml for the Google thermostat.
 #
 # The helpers are the single source of truth: dashboard, Google Assistant
 # scenes, scripts and any LLM/MCP surface all set the same values.
@@ -148,6 +153,241 @@ input_select:
     initial: 'Off'
     icon: mdi:steering
 script:
+  daisy_seats_heat:
+    alias: Daisy Seats Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_left_seat
+      data:
+        option: Medium Heat
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_right_seat
+      data:
+        option: Medium Heat
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_left_seat
+      data:
+        option: Medium Heat
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_right_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_daisy_climate_control
+        state: 'off'
+      then:
+      - action: script.daisy_precondition
+
+  daisy_seats_cool:
+    alias: Daisy Seats Cool
+    icon: mdi:car-seat-cooler
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_left_seat
+      data:
+        option: Medium Cool
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_right_seat
+      data:
+        option: Medium Cool
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_left_seat
+      data:
+        option: Medium Cool
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_right_seat
+      data:
+        option: Medium Cool
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_daisy_climate_control
+        state: 'off'
+      then:
+      - action: script.daisy_precondition
+
+  daisy_driver_heat:
+    alias: Daisy Driver Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_left_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_daisy_climate_control
+        state: 'off'
+      then:
+      - action: script.daisy_precondition
+
+  daisy_passenger_heat:
+    alias: Daisy Passenger Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_right_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_daisy_climate_control
+        state: 'off'
+      then:
+      - action: script.daisy_precondition
+
+  daisy_seats_off:
+    alias: Daisy Seats Off
+    icon: mdi:car-seat
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_left_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_front_right_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_left_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.daisy_precondition_rear_right_seat
+      data:
+        option: Off
+
+  lanas_whip_seats_heat:
+    alias: Lana's Whip Seats Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_left_seat
+      data:
+        option: Medium Heat
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_right_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_lanas_whip_climate_control
+        state: 'off'
+      then:
+      - action: script.lanas_whip_precondition
+
+  lanas_whip_seats_cool:
+    alias: Lana's Whip Seats Cool
+    icon: mdi:car-seat-cooler
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_left_seat
+      data:
+        option: Medium Cool
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_right_seat
+      data:
+        option: Medium Cool
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_lanas_whip_climate_control
+        state: 'off'
+      then:
+      - action: script.lanas_whip_precondition
+
+  lanas_whip_driver_heat:
+    alias: Lana's Whip Driver Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_left_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_lanas_whip_climate_control
+        state: 'off'
+      then:
+      - action: script.lanas_whip_precondition
+
+  lanas_whip_passenger_heat:
+    alias: Lana's Whip Passenger Heat
+    icon: mdi:car-seat-heater
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_right_seat
+      data:
+        option: Medium Heat
+    - delay: '00:00:09'
+    - if:
+      - condition: state
+        entity_id: climate.driveway_lanas_whip_climate_control
+        state: 'off'
+      then:
+      - action: script.lanas_whip_precondition
+
+  lanas_whip_seats_off:
+    alias: Lana's Whip Seats Off
+    icon: mdi:car-seat
+    mode: single
+    sequence:
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_left_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_front_right_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_rear_left_seat
+      data:
+        option: Off
+    - action: input_select.select_option
+      target:
+        entity_id: input_select.lanas_whip_precondition_rear_right_seat
+      data:
+        option: Off
   daisy_precondition:
     alias: Daisy Car Precondition
     icon: mdi:car
