@@ -170,3 +170,29 @@ def test_merge_auto_respects_capabilities():
     merged = merge_auto(parsed, 20, FRONT_ONLY)
     assert set(merged["seats"]) == {"front_left", "front_right"}
     assert merged["steering_wheel"] == "High"
+
+
+def test_fuzz_never_crashes():
+    import random
+    from parser.comfort_parser import SEAT_OPTIONS, WHEEL_OPTIONS
+
+    caps = {"seats": {"front_left": ("heat", "cool"),
+                      "front_right": ("heat", "cool"),
+                      "rear_left": ("heat",), "rear_right": ()},
+            "steering_wheel": True, "defrost": True}
+    words = ("heat cool warm vent off low medium high max 1 2 3 front back left "
+             "right driver passenger row seats seat all both except but wheel "
+             "steering defrost window auto warmer cooler up down my shotgun kids "
+             "and then plus the please to at on no less more").split()
+    rng = random.Random(7)
+    for _ in range(500):
+        text = " ".join(rng.choice(words) for _ in range(rng.randint(0, 8)))
+        cur = {k: rng.choice(["Off"] + SEAT_OPTIONS[1:]) for k in
+               ("front_left", "front_right", "rear_left", "rear_right")}
+        cur["steering_wheel"] = rng.choice(WHEEL_OPTIONS)
+        r = parse_comfort_phrase(text, cur, caps, rng.choice([None, 20, 50, 70, 95]))
+        for seat, label in r["seats"].items():
+            assert seat in ("front_left", "front_right", "rear_left", "rear_right")
+            assert label in SEAT_OPTIONS
+        assert r["steering_wheel"] in WHEEL_OPTIONS + [None]
+        assert r["defrost"] in (True, False, None)
