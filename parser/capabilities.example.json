@@ -1,0 +1,23 @@
+{
+  "_comment": "Per-car capabilities passed to parse_comfort_phrase(capabilities=...). Seat values list what that seat supports: 'heat', 'cool' or both. An empty list means the car has no seat heat/vent there.",
+  "daisy": {
+    "seats": {
+      "front_left": ["heat", "cool"],
+      "front_right": ["heat", "cool"],
+      "rear_left": ["heat", "cool"],
+      "rear_right": ["heat", "cool"]
+    },
+    "steering_wheel": true,
+    "defrost": true
+  },
+  "lanas_whip": {
+    "seats": {
+      "front_left": ["heat", "cool"],
+      "front_right": ["heat", "cool"],
+      "rear_left": [],
+      "rear_right": []
+    },
+    "steering_wheel": true,
+    "defrost": true
+  }
+}

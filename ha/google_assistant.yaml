@@ -1,0 +1,38 @@
+# Google Assistant exposure for Home Assistant.
+#
+# Docs: https://www.home-assistant.io/integrations/google_assistant/
+# This is the snippet that makes the car entities (and the precondition
+# scripts) visible to Google Home.
+
+google_assistant:
+  project_id: your-google-cloud-project
+  service_account: !include google_service_account.json
+  report_state: true
+  expose_by_default: true
+  exposed_domains:
+    - climate     # car thermostat: on/off + setpoint
+    - lock        # door lock/unlock (Google asks for a PIN to unlock)
+    - switch      # EV charging on/off
+    - script      # precondition scenes: "Daisy Car Precondition"
+    - sensor
+    - binary_sensor
+    - button
+    # add light, media_player, vacuum, ... as you like
+
+# After changing exposure, reconnect the account in the Google Home app:
+#   Home app -> Settings -> Works with Google -> [test] Your Project ->
+#   Reconnect account. request_sync alone is not enough.
+
+# Locks: Google requires a PIN for unlock. Set it in the Home app
+# (device settings -> lock -> PIN).
+
+# Entities are usually exposed by default; to expose a single one that is
+# not, or to hide one, use the exposure registry (Developer tools ->
+# Actions -> homeassistant/expose_entity) or the Google Assistant settings
+# dialog of the entity:
+#
+#   service: homeassistant.expose_entity
+#   data:
+#     entity_ids: [lock.driveway_daisy_door_lock]
+#     assistants: [cloud.google_assistant]
+#     should_expose: true

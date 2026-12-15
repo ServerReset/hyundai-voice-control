@@ -1,0 +1,232 @@
+# Example preconditioning package for two Hyundai IONIQ 5s in Home Assistant.
+#
+# Copy to /config/packages/car_precondition.yaml and add to configuration.yaml:
+#     homeassistant:
+#       packages: !include_dir_named packages
+#
+# Per car, rename "daisy"/"lanas_whip" (helpers, scripts, device ids) or trim it
+# to your cars. The kia_uvo device ids go in secrets.yaml:
+#     daisy_device_id: 0123456789abcdef0123456789abcdef
+#     lanas_whip_device_id: ...
+# (Developer tools -> Actions -> kia_uvo.start_climate shows the device id.)
+#
+# The helpers are the single source of truth: dashboard, Google Assistant
+# scenes, scripts and any LLM/MCP surface all set the same values.
+# Car preconditioning helpers + scripts for the two Hyundai IONIQ 5s.
+# Added 2026-12-12. Friendly helpers drive kia_uvo.start_climate so the
+# dashboard, Google Assistant, scripts and the Gemini car_precondition
+# skill all use the same controls. Temperature unit is Fahrenheit
+# (Hyundai USA cars report/set in F). Seat codes: 0 off, 3-5 cool
+# (low/med/high), 6-8 heat (low/med/high). Heating: 0 off,
+# 2 rear window only, 4 steering wheel + side/back defrosters.
+# Steering wheel: 0 off, 1 low, 2 high.
+
+input_number:
+  daisy_precondition_temperature:
+    name: Daisy Precondition Temperature
+    min: 62
+    max: 82
+    step: 1
+    initial: 70
+    unit_of_measurement: °F
+    mode: box
+    icon: mdi:thermometer
+  daisy_precondition_duration:
+    name: Daisy Precondition Duration
+    min: 1
+    max: 30
+    step: 1
+    initial: 10
+    unit_of_measurement: min
+    mode: box
+    icon: mdi:timer-outline
+  lanas_whip_precondition_temperature:
+    name: Lana's Whip Precondition Temperature
+    min: 62
+    max: 82
+    step: 1
+    initial: 70
+    unit_of_measurement: °F
+    mode: box
+    icon: mdi:thermometer
+  lanas_whip_precondition_duration:
+    name: Lana's Whip Precondition Duration
+    min: 1
+    max: 30
+    step: 1
+    initial: 10
+    unit_of_measurement: min
+    mode: box
+    icon: mdi:timer-outline
+input_boolean:
+  daisy_precondition_defrost:
+    name: Daisy Precondition Defrost
+    initial: false
+    icon: mdi:fan
+  lanas_whip_precondition_defrost:
+    name: Lana's Whip Precondition Defrost
+    initial: false
+    icon: mdi:fan
+input_select:
+  daisy_precondition_heating:
+    name: Daisy Precondition Heating
+    options:
+    - 'Off'
+    - Rear Window Only
+    - Steering and Defrosters
+    initial: 'Off'
+    icon: mdi:fire
+  daisy_precondition_front_left_seat:
+    name: Daisy Front Left Seat Heating
+    options: &id001
+    - 'Off'
+    - Low Heat
+    - Medium Heat
+    - High Heat
+    - Low Cool
+    - Medium Cool
+    - High Cool
+    initial: 'Off'
+    icon: mdi:seat
+  daisy_precondition_front_right_seat:
+    name: Daisy Front Right Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  daisy_precondition_rear_left_seat:
+    name: Daisy Rear Left Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  daisy_precondition_rear_right_seat:
+    name: Daisy Rear Right Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  lanas_whip_precondition_heating:
+    name: Lana's Whip Precondition Heating
+    options:
+    - 'Off'
+    - Rear Window Only
+    - Steering and Defrosters
+    initial: 'Off'
+    icon: mdi:fire
+  lanas_whip_precondition_front_left_seat:
+    name: Lana's Whip Front Left Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  lanas_whip_precondition_front_right_seat:
+    name: Lana's Whip Front Right Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  lanas_whip_precondition_rear_left_seat:
+    name: Lana's Whip Rear Left Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  lanas_whip_precondition_rear_right_seat:
+    name: Lana's Whip Rear Right Seat Heating
+    options: *id001
+    initial: 'Off'
+    icon: mdi:seat
+  daisy_precondition_steering_wheel:
+    name: Daisy Steering Wheel Heating
+    options:
+    - 'Off'
+    - Low
+    - High
+    initial: 'Off'
+    icon: mdi:steering
+  lanas_whip_precondition_steering_wheel:
+    name: Lana's Whip Steering Wheel Heating
+    options:
+    - 'Off'
+    - Low
+    - High
+    initial: 'Off'
+    icon: mdi:steering
+script:
+  daisy_precondition:
+    alias: Daisy Car Precondition
+    icon: mdi:car
+    mode: single
+    sequence:
+    - variables:
+        seat_map: &id002
+          'Off': 0
+          Low Heat: 6
+          Medium Heat: 7
+          High Heat: 8
+          Low Cool: 3
+          Medium Cool: 4
+          High Cool: 5
+        heating_map: &id003
+          'Off': 0
+          Rear Window Only: 2
+          Steering and Defrosters: 4
+        steering_map:
+          'Off': 0
+          Low: 1
+          High: 2
+    - service: kia_uvo.start_climate
+      data:
+        device_id: !secret daisy_device_id
+        duration: '{{ states(''input_number.daisy_precondition_duration'') | int(10) }}'
+        climate: true
+        temperature: '{{ states(''input_number.daisy_precondition_temperature'') | int(70) }}'
+        defrost: '{{ is_state(''input_boolean.daisy_precondition_defrost'', ''on'') }}'
+        heating: '{{ heating_map[states(''input_select.daisy_precondition_heating'')] | int(0) }}'
+        flseat: '{{ seat_map[states(''input_select.daisy_precondition_front_left_seat'')] | int(0) }}'
+        frseat: '{{ seat_map[states(''input_select.daisy_precondition_front_right_seat'')] | int(0) }}'
+        rlseat: '{{ seat_map[states(''input_select.daisy_precondition_rear_left_seat'')] | int(0) }}'
+        rrseat: '{{ seat_map[states(''input_select.daisy_precondition_rear_right_seat'')] | int(0) }}'
+        steering_wheel: '{{ steering_map[states(''input_select.daisy_precondition_steering_wheel'')] |
+          int(0) }}'
+  daisy_precondition_stop:
+    alias: Stop Daisy Car Precondition
+    icon: mdi:car-off
+    mode: single
+    sequence:
+    - service: kia_uvo.stop_climate
+      data:
+        device_id: !secret daisy_device_id
+  lanas_whip_precondition:
+    alias: Lana's Whip Car Precondition
+    icon: mdi:car
+    mode: single
+    sequence:
+    - variables:
+        seat_map: *id002
+        heating_map: *id003
+        steering_map:
+          'Off': 0
+          Low: 1
+          High: 2
+    - service: kia_uvo.start_climate
+      data:
+        device_id: !secret lanas_whip_device_id
+        duration: '{{ states(''input_number.lanas_whip_precondition_duration'') | int(10) }}'
+        climate: true
+        temperature: '{{ states(''input_number.lanas_whip_precondition_temperature'') | int(70) }}'
+        defrost: '{{ is_state(''input_boolean.lanas_whip_precondition_defrost'', ''on'') }}'
+        heating: '{{ heating_map[states(''input_select.lanas_whip_precondition_heating'')] | int(0) }}'
+        flseat: '{{ seat_map[states(''input_select.lanas_whip_precondition_front_left_seat'')] | int(0)
+          }}'
+        frseat: '{{ seat_map[states(''input_select.lanas_whip_precondition_front_right_seat'')] | int(0)
+          }}'
+        rlseat: '{{ seat_map[states(''input_select.lanas_whip_precondition_rear_left_seat'')] | int(0)
+          }}'
+        rrseat: '{{ seat_map[states(''input_select.lanas_whip_precondition_rear_right_seat'')] | int(0)
+          }}'
+        steering_wheel: '{{ steering_map[states(''input_select.lanas_whip_precondition_steering_wheel'')]
+          | int(0) }}'
+  lanas_whip_precondition_stop:
+    alias: Stop Lana's Whip Car Precondition
+    icon: mdi:car-off
+    mode: single
+    sequence:
+    - service: kia_uvo.stop_climate
+      data:
+        device_id: !secret lanas_whip_device_id
